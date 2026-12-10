@@ -89,14 +89,15 @@ erDiagram
 
 ## Project Features
 
-- **Auto-Migration & Seeding** ([`main.go`](main.go)): Connects to SQLite (`file:library.db?_fk=1`), runs `client.Schema.Create`, and seeds **3 authors, 6 books, 3 members, 5 loans**, and **3 categories**.
+- **Modular Package Structure**: Business logic, seeding, queries, and transactions live in [`internal/library/`](internal/library/) ([`seed.go`](internal/library/seed.go), [`queries.go`](internal/library/queries.go)), keeping [`main.go`](main.go) as a clean CLI entrypoint.
+- **Auto-Migration & Seeding**: Connects to SQLite (`file:library.db?_fk=1`), runs `client.Schema.Create`, and seeds **3 authors, 6 books, 3 members, 5 loans**, and **3 categories**.
 - **Printed Queries**:
   1. All books by one author (`Robert C. Martin`).
   2. Books currently on loan (`returned_at IS NULL`).
   3. Members with overdue loans (`returned_at IS NULL` and `due_at < now`).
   4. Number of books per author.
   5. Return a loan (`SetReturnedAt`), then delete a member with no loans.
-- **Bonus Transaction**: Demonstrates `BorrowBook` failing on an already-loaned book and succeeding on an available book.
+- **Bonus Transaction**: Demonstrates `BorrowBook` failing with `ErrBookAlreadyOnLoan` on an already-loaned book (rolling back cleanly) and succeeding on an available book.
 
 ---
 
@@ -108,6 +109,9 @@ go generate ./ent
 
 # Run the application and print all query outputs
 go run .
+
+# Run with SQL query debug logging enabled
+go run . -debug
 
 # Run unit tests (in-memory SQLite)
 go test -v ./...
