@@ -1,0 +1,12 @@
+# Runtime database files
+*.db
+*.db-shm
+*.db-wal
+
+# Build artifacts
+*.exe
+library
+
+# IDE / OS files
+.DS_Store
+Thumbs.db
